@@ -38,8 +38,9 @@ Greet the user and confirm only the missing details from these 5 brief questions
 2. **主战场与招牌名场面（World & Set-Pieces）**：
    - 想把战斗放在什么世界观？（如雨夜铁道道口、崩塌高架与特快列车、暴雨摩天楼顶、废墟古堡等）
    - 有没有特别想放进去的电影名场面？（可参考 [references/camera-shotbook.md](./references/camera-shotbook.md) 的 10 大反单调电影机位）
-3. **背景音乐（BGM Audio）**：
-   - 已有 `.mp3` / `.wav` 音乐吗？有请直接发来；没有的话我会按氛围直接给出 **Suno / Udio 曲风提示词**（见 [references/camera-shotbook.md](./references/camera-shotbook.md)），建议保留清晰的「铺垫 → 爆裂 Drop → 静默反转 → 终结高潮」结构。
+3. **背景音乐（BGM Audio — 智能分支）**：
+   - **分支 A（已有音乐）**：直接发 `.mp3` / `.wav` 文件路径，马上进入 60fps 鼓点分析。
+   - **分支 B（还没做音乐）**：直接按你的剧情氛围输出可复制粘贴的 **Suno / Udio 曲风提示词**（见 [references/camera-shotbook.md](./references/camera-shotbook.md)），并主动询问：*“需要我用内置浏览器打开 Suno（你已登录的情况下）协助生成，还是你拿提示词自己生成后把音频发给我？”* 建议保留清晰的「铺垫 → 爆裂 Drop → 静默反转 → 终结高潮」结构。
 4. **时长与节奏偏好（Duration & Pacing）**：
    - 建议先锁定 **01:00 – 01:30** 紧凑精华版（单点无痕剪辑音频，绝不拖沓注水），全片严格 **1080p 60fps**、零慢动作。
 5. **文字与转场偏好（Text & Transitions）**：
@@ -51,18 +52,33 @@ Wait for the user's answers before starting Phase 2.
 
 ### Phase 2 — Multi-Angle Start+End Keyframe Generation & User Approval
 
-Use the camera diversity shotbook and prompt formulas in [references/camera-shotbook.md](./references/camera-shotbook.md):
+Use the camera diversity shotbook and prompt formulas in [references/camera-shotbook.md](./references/camera-shotbook.md). First check available tools and offer a clear path:
 
-1. **Stage 1 (`starts`)**: Generate 8–12 distinct, radically varied cinema-angle Start keyframes (`16:9` full-bleed, zero borders, zero text) locking character reference images.
-2. **Stage 2 (`ends`)**: For each Start keyframe, pass **the exact generated `*_start.png` + character refs** as visual anchors to generate the explosive `*_end.png` climax frame — locking camera angle, lighting, environment, and costume 100%.
-3. **Mandatory Visual QA Gate**:
-   - Stitch Start | End pairs into side-by-side contact sheets (`qa_pairs_*.png`), inspect every pair yourself (re-roll any costume drift, anatomy flaw, or bad eye-line), and **present all pairs to the user for approval** before spending video-generation credits!
+- **Branch A — Built-in Image Generation (Default when available)**:
+  1. **Stage 1 (`starts`)**: Generate 8–12 distinct, radically varied cinema-angle Start keyframes (`16:9` full-bleed, zero borders, zero text) locking character reference images.
+  2. **Stage 2 (`ends`)**: For each Start keyframe, pass **the exact generated `*_start.png` + character refs** as visual anchors to generate the explosive `*_end.png` climax frame — locking camera angle, lighting, environment, and costume 100%.
+- **Branch B — External Image Tool (No image tool / User prefers Midjourney, Flux, Gemini, Codex)**:
+  - Export a clean, numbered shotlist (`start` + `end` copy-paste prompts for all 8–12 camera angles) so the user can generate the images externally and drop `*_start.png` / `*_end.png` into `<project_dir>/keyframes/`.
+- **Branch C — Existing Clips Fast-Track**:
+  - If the user already has battle video clips ready, skip directly to Phase 3 Step 2 (frame extraction & motion QA).
+
+**Mandatory Visual QA Gate** (for Branch A & B):
+- Stitch Start | End pairs into side-by-side contact sheets (`qa_pairs_*.png`), inspect every pair yourself (re-roll any costume drift, anatomy flaw, or bad eye-line), and **present all pairs to the user for approval** before spending video-generation credits!
 
 ---
 
 ### Phase 3 — Start+End Video Generation & Motion QA
 
-1. Feed each approved `Start + End` pair into a Start+End frame-locked video model (e.g., Google Flow `Omni 1.2 Flash`, `16:9`, `4s`, `x1`) using snappy, high-velocity motion prompts (`NO slow motion, NO text`, see [references/camera-shotbook.md](./references/camera-shotbook.md)).
+1. **Interactive Video Generation Branch (ALWAYS ask before spending credits)**:
+   Present the user with a clear choice once all Start+End pairs are approved:
+   - **Branch A — Browser Auto-Run on Google Flow** *(when the current Agent has browser automation)*:
+     - Confirm the user is signed into Google Flow (`flow.google.com`) and confirm the estimated credit cost first.
+     - Automatically upload each approved `Start + End` pair into Google Flow (`Omni 1.2 Flash`, `16:9`, `4s`, `x1`), paste the tailored high-velocity motion prompt (`NO slow motion, NO text`, see [references/camera-shotbook.md](./references/camera-shotbook.md)), generate in batches, and download finished `.mp4` clips into `<project_dir>/clips/`.
+   - **Branch B — Bring Your Own Video Tool (Google Flow / Kling 可灵 / Seedance 即梦 / Vidu / Runway)**:
+     - Export a tidy, shot-by-shot pack containing each `Start + End` image path paired with its ready-to-paste English motion prompt.
+     - Once the user generates the clips and drops the `.mp4` files into `<project_dir>/clips/`, immediately continue to Step 2.
+   - **Branch C — Existing Clips Fast-Track**:
+     - If the user already supplied raw `.mp4` clips in `<project_dir>/clips/`, proceed straight to Step 2.
 2. Extract crisp 24fps JPEG frames, generate `frames_manifest.json`, and build 4-stage motion QA contact sheets (`5% / 35% / 65% / 95%`) using the bundled zero-dependency script:
    ```bash
    node "<skill_dir>/scripts/extract_clip_frames.js" \
